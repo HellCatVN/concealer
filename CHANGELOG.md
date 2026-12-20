@@ -9,6 +9,14 @@ the same version line. Dates are UTC.
 
 ## [Unreleased]
 
+## [1.2.4] - 2026-12-16
+
+### Changed
+- Favourites are marked with a gold star (★) instead of a heart, in the web UI, the extension and
+  the mobile app.
+
+## [1.2.3] - 2026-12-15
+
 ### Added
 
 - **Agent-safe CLI runs.** `concealer run` masks its output automatically when invoked with a registered
@@ -17,6 +25,30 @@ the same version line. Dates are UTC.
   `run_with_secrets` tool, so an agent can *use* a secret without ever seeing it in its transcript.
   Humans keep the exec/reveal behavior and can opt in with `--mask`. The agent skill text documents the
   CLI path next to the MCP tools.
+- **Passkeys.** concealer can now hold passkeys and sign in with them. When a site adds a passkey, the
+  extension asks whether to save it in concealer or leave it to the browser or device. When a site asks
+  for one, it lists the matching passkeys from the vault (favourites first). The extension worker signs
+  with WebCrypto and the private key never reaches the page. Supports ES256 (P-256), which nearly every
+  site accepts. New `passkey` record type.
+- **Passkeys on the phone.** The mobile app is a passkey provider too: iOS 17+ (Settings › General ›
+  AutoFill & Passwords › concealer) and Android 14+ (Settings › Passwords, passkeys & accounts ›
+  concealer). Sites and apps can save a new passkey in concealer and sign in with one. You unlock with
+  the master password or Face ID / fingerprint, and the app signs with the same code as the extension.
+  Passkeys made on the phone reach the desktop vault with the next sync.
+- Passkey import from a FIDO Credential Exchange (CXF) or Bitwarden JSON export: web UI › 🔑 Import
+  passkeys, or `cer import-passkeys <file>`. Chrome and LastPass can't export passkeys to a file. On
+  those sites, add a new passkey with concealer instead.
+- **Favourites (♥).** Mark a sign-in as a favourite in the editor, the extension popup or the mobile
+  app. Favourites come first in the popup's fill list, the page's fill menu and the app's own matching.
+- Extension popup: a ✏️ button on every secret and fill row opens that record in the web UI's editor.
+- Extension popup: up to 10 fill buttons for the current site (was 4).
+
+### Changed
+
+- Secret editor (web UI and mobile): the values themselves (username, password, token, custom fields)
+  now come right after Name and Type. Scope, URL, tags, notes, collection and rotation follow.
+- Extension popup: the fill buttons are left-aligned and striped in two shades so accounts are easy to
+  tell apart. The secret list is striped too.
 
 - iOS: **password autofill**. concealer shows up under Passwords in Safari's and other apps' sign-in
   fields. You unlock with the master password or Face ID / Touch ID, pick the sign-in (this site's come
@@ -32,6 +64,11 @@ the same version line. Dates are UTC.
   (`subprocess.call` with inherited stdio + exit-code propagation; MCP uses the platform shell), while
   POSIX keeps the exec-replacement semantics. Also covered by new `run` + `run_with_secrets` regression
   blocks in the Windows smoke test.
+- Secret editor: a click outside the dialog, Esc or Back no longer throws away what you typed. With
+  unsaved changes the dialog stays open, and ✕ / Cancel asks before discarding. The mobile app asks the
+  same on Back.
+- Extension popup: no more scrollbar on the popup itself. The header stays put and only the secret list
+  scrolls.
 
 - Extension: the autofill menu no longer pops up over search boxes and other unrelated fields
   (Outlook's search bar, for one). It opens by itself only on password, email, username, account or
@@ -47,6 +84,11 @@ the same version line. Dates are UTC.
   fill…" line instead of a password box.
 - Extension: nothing of the extension's shows up on concealer's own web UI any more: no autofill
   menu, no save prompt, no approval banner.
+
+### Fixed
+
+- `cer run` accepts `--name` more than once (`--name A --name B cmd`) and injects only those secrets;
+  before, the second `--name` was taken as the command to run.
 
 ## [1.2.2] — 2026-11-18
 
